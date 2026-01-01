@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Testing Filesystem Table Implementation{% endblock %}
+
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th>Folder</th>
+                    <th>File</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set bg = namespace(color=false) %}
+                {% for row in filesystem %}
+                    {% if bg.color == false %}
+                        {% set bg.color = true %}
+                    {% else %}
+                        {% set bg.color = false %}
+                    {% endif %}
+                    {% set cs = namespace(counter=row.rows) %}
+                    <tr {% if bg.color == true %}class="table-primary"{% endif %}>
+                        <td scope="row" {% if cs.counter > 1 %}rowspan="{{ cs.counter }}"{% endif %} class="align-middle">{{ row.id }}</td>
+                        <td {% if cs.counter > 1 %}rowspan="{{ cs.counter }}"{% endif %} class="align-middle">{{ row.folder }}</td>
+                    {% if cs.counter == 0 %}
+                        <td>&nbsp;</td>
+                        </tr>
+                    {% else %}
+                        {% for item in row.files %}
+                            {% if loop.index == 1 %}
+                                <td>{{ item }}</td>
+                                </tr>
+                            {% else %}
+                                <tr {% if bg.color == true %}class="table-primary"{% endif %}>
+                                    <td>{{ item }}</td>
+                                </tr>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-4">
+        <table class="table table-bordered">
+            <tr>
+                <td>
+                    {% if page == 1 %}
+                        &lt;&lt;
+                    {% else %}
+                        <a href="{{ url_for('home', page=1) }}">&lt;&lt;</a>
+                    {% endif %}
+                </td>
+                <td>{% if prev_page is false %}
+                        PREV
+                    {% else %}
+                        <a href="{{ url_for('home', page=(page-1)) }}">PREV</a>
+                    {% endif %}
+                </td>
+                <td>{{ page }}</td>
+                <td>{% if next_page is false %}
+                        NEXT
+                    {% else %}
+                        <a href="{{ url_for('home', page=(page+1)) }}" >NEXT</a>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if page == total_pages %}
+                        &gt;&gt;
+                    {% else %}
+                        <a href="{{ url_for('home', page=total_pages) }}">&gt;&gt;</a>
+                    {% endif %}
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
